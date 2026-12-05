@@ -2,9 +2,11 @@ cask "minimax-code" do
   # 地区只由显式传入的 --language（或 HOMEBREW_CASK_OPTS="--language=..."）决定，不读系统语言：
   #   默认 / --language=zh -> 国内版；--language=en -> 海外版
   # 显式参数会写入 Caskroom/minimax-code/.metadata/config.json，brew upgrade 时沿用
+  # 注意：不能用裸 `cask`，Homebrew 的 CaskLoader 用 `cask = instance_eval(content)` 加载文件，
+  # 该局部变量会遮蔽 DSL 的 `cask` 方法（块内读到 nil），必须显式写 `self.cask`
   requested_language = [
-    *cask.config.explicit.fetch(:languages, []),
-    *cask.config.env.fetch(:languages, []),
+    *self.cask.config.explicit.fetch(:languages, []),
+    *self.cask.config.env.fetch(:languages, []),
   ].first.to_s
   overseas = requested_language.start_with?("en")
 
